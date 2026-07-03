@@ -1,0 +1,33 @@
+@TaskApi_HostAddress = http://localhost:5232
+
+### List all tasks (should be empty)
+GET {{TaskApi_HostAddress}}/tasks
+Accept: application/json
+
+### Create a task
+POST {{TaskApi_HostAddress}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn .NET",
+  "isCompleted": false
+}
+
+### Get the task by id
+GET {{TaskApi_HostAddress}}/tasks/1
+Accept: application/json
+
+### Update the task
+PUT {{TaskApi_HostAddress}}/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Learn .NET",
+  "isCompleted": true
+}
+
+### Delete the task
+DELETE {{TaskApi_HostAddress}}/tasks/1
+
+### Confirm it's gone
+GET {{TaskApi_HostAddress}}/tasks/1
