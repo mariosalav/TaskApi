@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using TaskApi.Dtos;
+using TaskApi.Mappings;
 using TaskApi.Models;
 using TaskApi.Services;
 
@@ -16,10 +18,10 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IEnumerable<TaskItem>> GetAll() => await _taskService.GetAllAsync();
+    public async Task<IEnumerable<TaskResponse>> GetAll() => (await _taskService.GetAllAsync()).Select(TaskMappings.ToResponse);
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<TaskItem>> GetById(int id)
+    public async Task<ActionResult<TaskResponse>> GetById(int id)
     {
         var task = await _taskService.GetByIdAsync(id);
         return task is null ? NotFound(new ProblemDetails
@@ -29,20 +31,32 @@ public class TasksController : ControllerBase
             Detail = $"No task found with ID {id}."
         }
 
-        ) : task;
+        ) : TaskMappings.ToResponse(task);
     }
 
     [HttpPost]
-    public async Task<ActionResult<TaskItem>> Create(TaskItem item)
+    public async Task<ActionResult<TaskResponse>> Create(CreateTaskDto dto)
     {
-        var created = await _taskService.CreateAsync(item);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var taskItem = new TaskItem
+        {
+            Title = dto.Title,
+            IsCompleted = dto.IsCompleted,
+        };
+
+        var created = await _taskService.CreateAsync(taskItem);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, TaskMappings.ToResponse(created));
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, TaskItem item)
+    public async Task<IActionResult> Update(int id, UpdateTaskDto dto)
     {
-        return await _taskService.UpdateAsync(id, item) ? NoContent() : NotFound();
+        var taskItem = new TaskItem
+        {
+            Title = dto.Title,
+            IsCompleted = dto.IsCompleted
+        };
+
+        return await _taskService.UpdateAsync(id, taskItem) ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id}")]
