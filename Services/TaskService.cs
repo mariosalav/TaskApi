@@ -1,50 +1,49 @@
-using Microsoft.EntityFrameworkCore;
-using TaskApi.Data;
 using TaskApi.Models;
+using TaskApi.Repositories;
 
 namespace TaskApi.Services;
 
 public class TaskService : ITaskService
 {
-    private readonly AppDbContext _db;
+    private readonly ITaskRepository _repository;
 
-    public TaskService(AppDbContext db)
+    public TaskService(ITaskRepository repository)
     {
-        _db = db;
+        this._repository = repository;
     }
 
-    public async Task<IEnumerable<TaskItem>> GetAllAsync() =>
-        await _db.Tasks.ToListAsync();
+    public  Task<IEnumerable<TaskItem>> GetAllAsync() =>
+         _repository.GetAllAsync();
 
-    public async Task<TaskItem?> GetByIdAsync(int id) =>
-        await _db.Tasks.FindAsync(id);
+    public  Task<TaskItem?> GetByIdAsync(int id) =>
+         _repository.GetByIdAsync(id);
 
     public async Task<TaskItem> CreateAsync(TaskItem item)
     {
         item.CreatedAt = DateTime.UtcNow;
-        _db.Tasks.Add(item);
-        await _db.SaveChangesAsync();
+        await _repository.AddAsync(item);
+        await _repository.SaveChangesAsync();
         return item;
     }
 
     public async Task<bool> UpdateAsync(int id, TaskItem item)
     {
-        var existing = await _db.Tasks.FindAsync(id);
+        var existing = await _repository.GetByIdAsync(id);
         if (existing is null) return false;
 
         existing.Title = item.Title;
         existing.IsCompleted = item.IsCompleted;
-        await _db.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
         return true;
     }
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var existing = await _db.Tasks.FindAsync(id);
+        var existing = await _repository.GetByIdAsync(id);
         if (existing is null) return false;
 
-        _db.Tasks.Remove(existing);
-        await _db.SaveChangesAsync();
+        _repository.Remove(existing);
+        await _repository.SaveChangesAsync();
         return true;
     }
 }

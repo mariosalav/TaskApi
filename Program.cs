@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using TaskApi.Services;
 using TaskApi.Data;
 using Microsoft.EntityFrameworkCore;
+using TaskApi.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddOpenApi();
 
 // Add services to the container.
 builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
