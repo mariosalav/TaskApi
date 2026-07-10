@@ -15,4 +15,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.9" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="TaskApi.Tests/**" />
+    <Content Remove="TaskApi.Tests/**" />
+    <None Remove="TaskApi.Tests/**" />
+    <EmbeddedResource Remove="TaskApi.Tests/**" />
+  </ItemGroup>
+
 </Project>

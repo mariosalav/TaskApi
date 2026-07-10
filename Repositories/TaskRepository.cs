@@ -17,5 +17,6 @@ public class TaskRepository : ITaskRepository
     public async Task<TaskItem?> GetByIdAsync(int id) => await _db.Tasks.FindAsync(id);
     public async Task AddAsync(TaskItem task) => await _db.Tasks.AddAsync(task);
     public async Task SaveChangesAsync() => await _db.SaveChangesAsync();
+    public async Task<IEnumerable<TaskItem>> GetCompletedAsync() => await _db.Tasks.Where(t => t.IsCompleted).ToListAsync();
     public void Remove(TaskItem item) => _db.Tasks.Remove(item);
 }
