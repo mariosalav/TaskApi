@@ -3,6 +3,7 @@ using TaskApi.Services;
 using TaskApi.Data;
 using Microsoft.EntityFrameworkCore;
 using TaskApi.Repositories;
+using TaskApi.Clients;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,11 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHttpClient<IExternalTodoClient, ExternalTodoClient>(client =>
+{
+    client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
+});
+
 
 var app = builder.Build();
 
